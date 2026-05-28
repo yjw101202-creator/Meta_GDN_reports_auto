@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import cgi
 import html
 import importlib
 import shutil
@@ -12,6 +11,11 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 import openpyxl
+
+try:
+    import cgi
+except ModuleNotFoundError:
+    cgi = None
 
 
 ROOT = Path(__file__).resolve().parent
@@ -472,6 +476,8 @@ class ReportHandler(BaseHTTPRequestHandler):
             self.send_error(HTTPStatus.NOT_FOUND)
             return
         try:
+            if cgi is None:
+                raise RuntimeError("이 로컬 서버 모드는 Python 3.14에서 지원되지 않습니다. Render에서는 app.py를 사용하세요.")
             form = cgi.FieldStorage(
                 fp=self.rfile,
                 headers=self.headers,
